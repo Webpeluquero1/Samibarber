@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Barbería Sami · Reserva tu cita</title>
+<style>
+:root{--bg:#0a0a0a;--s:#161616;--s2:#1f1f1f;--l:#2e2e2e;--g:#d4af37;--g2:#f0d77a;--t:#f2f2f2;--m:#9a9a9a;--r:#e05252}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+a{color:var(--g)}
+header{padding:20px 16px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--l);flex-wrap:wrap}
+h1{font-size:1.5rem;letter-spacing:.04em;color:var(--g)}
+header small{display:block;color:var(--m);font-style:italic}
+.tel{background:var(--g);color:#111;text-decoration:none;font-weight:700;padding:10px 14px;border-radius:8px}
+main{max-width:760px;margin:0 auto;padding:0 16px}
+.promo{margin:16px 0;padding:14px 16px;border:1px solid var(--g);border-radius:10px;background:linear-gradient(90deg,#2a2208,#141104)}
+.promo b{color:var(--g2)}
+section{margin:26px 0}
+h2{font-size:1.15rem;margin-bottom:12px;color:var(--g2)}
+h3{font-size:1rem;margin:18px 0 8px;color:var(--g2)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.card,.pill,.chip,.day{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);cursor:pointer}
+.card{padding:12px 14px;border-radius:10px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.card span{color:var(--m);font-size:.9rem}
+.on{border-color:var(--g)!important;background:#2a2208!important;color:var(--g2)!important}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:10px 16px;border-radius:99px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+.day{min-width:58px;padding:8px 6px;border-radius:10px;text-align:center;flex:none}
+.day b{display:block;font-size:1.2rem}
+.day.off{opacity:.35;cursor:not-allowed}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 14px;border-radius:8px;min-width:68px}
+.chip:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.chip.bl{border-color:var(--r);color:var(--r)}
+.m{color:var(--m)}
+.alt{margin-top:14px;padding:12px;border:1px dashed var(--g);border-radius:10px}
+.alt p{margin-bottom:8px}
+input{width:100%;font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:8px;padding:12px;margin:6px 0 10px}
+input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
+.btn{font:inherit;font-weight:700;background:var(--g);color:#111;border:0;border-radius:10px;padding:13px 18px;cursor:pointer;width:100%}
+.btn.sm{width:auto;padding:9px 14px}
+.btn.o{background:none;border:1px solid var(--g);color:var(--g)}
+.err{color:var(--r);min-height:1.3em}
+.bub{white-space:pre-line;background:#1b2a1b;border:1px solid #2f4a2f;border-radius:12px 12px 12px 2px;padding:14px;margin:10px 0}
+#tot{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid var(--g);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:10px;z-index:5}
+#tot b{color:var(--g2)}
+footer{max-width:760px;margin:30px auto 0;padding:20px 16px;border-top:1px solid var(--l);color:var(--m);font-size:.92rem}
+footer button{background:none;border:0;color:var(--m);text-decoration:underline;cursor:pointer;font:inherit;margin-top:10px}
+#ad{max-width:760px;margin:0 auto;padding:0 16px 30px}
+.ap{background:var(--s);border:1px solid var(--l);border-radius:10px;padding:10px 12px;margin-bottom:8px;position:relative;padding-right:90px}
+.ap button{position:absolute;right:10px;top:10px;background:none;border:1px solid var(--r);color:var(--r);border-radius:6px;padding:5px 9px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.gal img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--l);background:var(--s)}
+@media(min-width:600px){.gal{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>BARBERÍA SAMI</h1><small>Tu estilo, nuestra pasión</small></div>
+  <a class="tel" href="tel:+34631614905">📞 631 61 49 05</a>
+</header>
+<main>
+  <div class="promo">🎁 <b>Promoción especial:</b> corte de pelo + bebida energética CONTACT ¡de regalo! Sal de la peluquería con estilo y las pilas cargadas.</div>
+
+  <section><h2>1. Elige tus servicios</h2><div class="grid" id="sv"></div></section>
+  <section><h2>2. Elige barbero</h2><div class="row" id="bb"></div></section>
+  <section><h2>3. Día y hora</h2><div class="days" id="dy"></div><div id="sl"></div></section>
+  <section id="fm" hidden>
+    <h2>4. Tus datos</h2>
+    <p id="fs" class="m"></p>
+    <label>Nombre<input id="nm" autocomplete="name"></label>
+    <label>Teléfono<input id="ph" type="tel" autocomplete="tel" inputmode="tel"></label>
+    <p class="err" id="er"></p>
+    <button class="btn" id="go">Confirmar reserva</button>
+  </section>
+  <section id="ok" hidden></section>
+  <section><h2>Nuestros trabajos</h2><div class="gal"><img src="fotos/trabajo-1.jpg" width="800" height="800" alt="Degradado bajo con raya en la nuca, visto de espaldas" loading="lazy" decoding="async"><img src="fotos/trabajo-2.jpg" width="800" height="800" alt="Degradado con textura y rizos arriba" loading="lazy" decoding="async"><img src="fotos/trabajo-3.jpg" width="236" height="236" alt="Degradado bajo con rizos, visto de lado" loading="lazy" decoding="async"><img src="fotos/trabajo-4.jpg" width="500" height="500" alt="Degradado alto con barba perfilada" loading="lazy" decoding="async"></div></section>
+</main>
+
+<footer>
+  <b>Horario:</b> lunes a sábado, 09:30–14:00 y 16:00–21:00. Domingo cerrado.<br>
+  Teléfono: <a href="tel:+34631614905">631 61 49 05</a>
+</footer>
+<div id="tot"><span id="tt"></span></div>
+
+<script src="config.js"></script>
+<script>
+const S=[["Corte normal",8,20],["Corte de pelo degradado",10,40],["Arreglo de barba",6,15],["Afeitado",6,10],["Corte + barba",14,45],["Tinte de cabello",12,30],["Tinte de barba",8,15],["Cejas con cera",5,5],["Cejas con hilo",5,5],["Limpieza facial + extracción de poros + masaje de cabeza",20,40],["Corte de pelo para jubilado",7,20],["Masaje de cara",5,10]];
+const B=["Sami","Hassan"],SES=[[570,840],[960,1260]],PIN="1234",PH="631 61 49 05",K="barberia_sami_v1";
+const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,"0"),fm=m=>p2(Math.floor(m/60))+":"+p2(m%60);
+const dstr=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dow=s=>new Date(s+"T12:00").getDay(),today=()=>dstr(new Date()),nowM=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const long=d=>new Date(d+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+const empty=()=>({bk:[],cl:{},bl:{}});
+const LK="barberia_sami_v1",FU=(typeof DB==="string"&&DB)?DB.replace(/\/$/,"")+"/sami.json":"";
+function load(){try{return Object.assign(empty(),JSON.parse(localStorage.getItem(LK)))}catch(e){return empty()}}
+async function pull(){if(!FU)return load();const r=await fetch(FU);if(!r.ok)throw 0;return Object.assign(empty(),await r.json())}
+async function push(){if(!FU){try{localStorage.setItem(LK,JSON.stringify(D))}catch(e){}return}const r=await fetch(FU,{method:"PUT",body:JSON.stringify(D)});if(!r.ok)throw 0}
+async function sync(){D=await pull()}
+async function mutate(fn){D=await pull();fn();await push()}
+let D=empty();
+
+const closed=(b,d)=>dow(d)==0||!!D.cl[b+d];
+const busy=(b,d)=>D.bk.filter(x=>x.b==b&&x.d==d).map(x=>[x.s,x.s+x.u]).concat((D.bl[b+d]||[]).map(c=>[c,c+30]));
+const free=(b,d,s,u)=>{
+  if(closed(b,d)||(d==today()&&s<nowM()))return false;
+  if(!SES.some(z=>s>=z[0]&&s+u<=z[1]))return false;
+  return busy(b,d).every(z=>s+u<=z[0]||s>=z[1]);
+};
+function starts(b,d,u){
+  const ends=busy(b,d).map(z=>z[1]),r=[];
+  SES.forEach(z=>{for(let s=z[0];s+u<=z[1];s+=5)if((s%15==0||ends.includes(s))&&free(b,d,s,u))r.push(s)});
+  return r;
+}
+
+const st={sv:new Set(),b:"any",d:null,t:null,o:null};
+const dur=()=>[...st.sv].reduce((a,i)=>a+S[i][2],0),price=()=>[...st.sv].reduce((a,i)=>a+S[i][1],0);
+
+function rSv(){$("sv").innerHTML=S.map((s,i)=>`<button class="card${st.sv.has(i)?" on":""}" data-i="${i}"><b>${s[0]}</b><span>${s[1]} € · ${s[2]} min</span></button>`).join("")}
+function rBb(){$("bb").innerHTML=["any",...B].map(b=>`<button class="pill${st.b==b?" on":""}" data-b="${b}">${b=="any"?"El primero disponible":b}</button>`).join("")}
+function rDy(){
+  const W=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],h=[],n=new Date();
+  for(let i=0;i<14;i++){
+    const x=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i),d=dstr(x),off=x.getDay()==0;
+    if(!st.d&&!off)st.d=d;
+    h.push(`<button class="day${off?" off":""}${st.d==d?" on":""}" data-d="${d}" ${off?"disabled":""}>${W[x.getDay()]}<b>${x.getDate()}</b></button>`);
+  }
+  $("dy").innerHTML=h.join("");
+}
+function rSl(){
+  const u=dur(),el=$("sl");
+  if(!st.sv.size){el.innerHTML='<p class="m">Elige primero uno o más servicios.</p>';$("fm").hidden=true;return}
+  const mine=st.b=="any"?B:[st.b];
+  const all=[...new Set(B.flatMap(b=>starts(b,st.d,u)))].sort((a,b)=>a-b);
+  const ok=all.filter(t=>mine.some(b=>free(b,st.d,t,u)));
+  let h=ok.length?`<div class="chips">${ok.map(t=>`<button class="chip${st.t==t?" on":""}" data-t="${t}">${fm(t)}</button>`).join("")}</div>`
+    :`<p class="m">No hay hueco de ${u} min ese día${st.b!="any"?" con "+st.b:""}.</p>`;
+  if(st.b!="any"){
+    const o=B.find(b=>b!=st.b),alt=all.filter(t=>!ok.includes(t));
+    if(alt.length)h+=`<div class="alt"><p>${st.b} no está disponible a estas horas, pero <b>${o}</b> sí:</p><div class="chips">${alt.map(t=>`<button class="chip" data-t="${t}" data-o="${o}">${fm(t)} con ${o}</button>`).join("")}</div></div>`;
+  }
+  el.innerHTML=h;
+  if(st.t!=null&&ok.includes(st.t))showFm();else{st.t=null;$("fm").hidden=true}
+}
+function showFm(){
+  if(st.b=="any"||!st.o)st.o=B.find(x=>free(x,st.d,st.t,dur()));
+  $("fs").textContent=`${st.o} · ${long(st.d)} · ${fm(st.t)}–${fm(st.t+dur())} · ${price()} €`;
+  $("fm").hidden=false;
+}
+function rTot(){$("tt").innerHTML=st.sv.size?`Total <b>${price()} €</b> · <b>${dur()} min</b>`:"Selecciona un servicio"}
+function rAll(){rSv();rBb();rDy();rSl();rTot()}
+
+$("sv").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const i=+b.dataset.i;st.sv.has(i)?st.sv.delete(i):st.sv.add(i);st.t=null;$("ok").hidden=true;rSv();rSl();rTot()};
+$("bb").onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;st.b=b.dataset.b;st.t=null;rBb();rSl()};
+$("dy").onclick=e=>{const b=e.target.closest("[data-d]");if(!b||b.disabled)return;st.d=b.dataset.d;st.t=null;rDy();rSl()};
+$("sl").onclick=e=>{
+  const b=e.target.closest("[data-t]");if(!b)return;
+  if(b.dataset.o){st.b=b.dataset.o;rBb()}
+  st.t=+b.dataset.t;st.o=st.b=="any"?null:st.b;rSl();
+  $("fm").scrollIntoView({behavior:"smooth",block:"center"});
+};
+$("go").onclick=async()=>{
+  const n=$("nm").value.trim(),p=$("ph").value.trim(),u=dur();
+  if(n.length<2)return $("er").textContent="Escribe tu nombre.";
+  if(p.replace(/\D/g,"").length<9)return $("er").textContent="Escribe un teléfono válido (9 cifras).";
+  const sv=[...st.sv].map(i=>S[i][0]),pr=price(),o=st.o,d=st.d,t=st.t;let done=false;
+  $("go").disabled=true;$("er").textContent="Reservando…";
+  try{await mutate(()=>{if(free(o,d,t,u)){D.bk.push({id:Date.now(),b:o,d,s:t,u,n,p,sv,pr});done=true}})}
+  catch(e){$("go").disabled=false;$("er").textContent="No se pudo reservar. Revisa tu conexión o llama al "+PH+".";return}
+  $("go").disabled=false;
+  if(!done){$("er").textContent="Esa hora acaba de ocuparse. Elige otra.";st.t=null;return rSl()}
+  const msg=`Hola, soy ${n}. Quiero confirmar mi cita en Barbería Sami con ${o}.\n✂️ ${sv.join(", ")}\n📅 ${long(d)}\n🕒 ${fm(t)}–${fm(t+u)}\n💶 ${pr} €\n📞 ${p}`;
+  const wa="https://wa.me/34631614905?text="+encodeURIComponent(msg);
+  $("ok").innerHTML=`<h2>✅ Cita reservada con ${o}</h2><div class="bub">${esc(msg)}</div><p class="m">Pulsa el botón para enviarnos este mensaje por WhatsApp. Si necesitas cambiar algo o llegas tarde, llama al ${PH}.</p><a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="${wa}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`;
+  $("ok").hidden=false;st.sv.clear();st.t=null;$("er").textContent="";$("nm").value="";$("ph").value="";
+  rAll();$("ok").scrollIntoView({behavior:"smooth"});
+};
+let last="";setInterval(async()=>{try{await sync();const j=JSON.stringify(D);if(j!=last){last=j;rSl()}}catch(e){}},5000);
+rAll();sync().then(rAll).catch(()=>{});
+</script>
+</body>
+</html>
