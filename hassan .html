@@ -89,23 +89,7 @@ const dow=s=>new Date(s+"T12:00").getDay();
 const empty=()=>({bk:[],cl:{},bl:{}});
 const LK="barberia_sami_v1",FU=(typeof DB==="string"&&DB)?DB.replace(/\/$/,"")+"/sami.json":"";
 function load(){try{return Object.assign(empty(),JSON.parse(localStorage.getItem(LK)))}catch(e){return empty()}}
-async function pull(){$("fs").innerHTML=S.map((s,i)=>`<option value="${i}">${s[0]} · ${s[1]} € · ${s[2]} min</option>`).join("");
-$("adc").onclick=()=>{$("af").hidden=!$("af").hidden;if(!$("fd").value)$("fd").value=today()};
-$("fg").onclick=async()=>{
-  const d=$("fd").value,h=$("fh").value,i=+$("fs").value;
-  if(!d||!h)return $("fe").textContent="Elige día y hora.";
-  const s=+h.slice(0,2)*60+ +h.slice(3,5),u=S[i][2];let msg="";
-  $("fe").textContent="Guardando…";
-  try{await mutate(()=>{
-    if(D.cl[FIX+d]||dow(d)==0){msg="Ese día está cerrado.";return}
-    if(!busy(FIX,d).every(z=>s+u<=z[0]||s>=z[1])){msg="Esa hora ya está ocupada o bloqueada.";return}
-    D.bk.push({id:Date.now(),b:FIX,d,s,u,n:$("fn").value.trim()||"Cliente",p:$("fp").value.trim(),sv:[S[i][0]],pr:S[i][1]});
-  })}catch(e){return $("fe").textContent="No se pudo guardar. Revisa la conexión."}
-  if(msg)return $("fe").textContent=msg;
-  $("fn").value="";$("fp").value="";$("fe").textContent="✅ Cita guardada: "+h+" ("+u+" min)";
-  rView();if(!$("dd").hidden)rAdb();
-};
-if(!FU)return load();const r=await fetch(FU);if(!r.ok)throw 0;return Object.assign(empty(),await r.json())}
+async function pull(){if(!FU)return load();const r=await fetch(FU);if(!r.ok)throw 0;return Object.assign(empty(),await r.json())}
 async function push(){if(!FU){try{localStorage.setItem(LK,JSON.stringify(D))}catch(e){}return}const r=await fetch(FU,{method:"PUT",body:JSON.stringify(D)});if(!r.ok)throw 0}
 async function sync(){D=await pull()}
 async function mutate(fn){D=await pull();fn();await push()}
@@ -113,7 +97,7 @@ let D=empty();
 const WD=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
 const addD=(s,n)=>{const x=new Date(s+"T12:00");x.setDate(x.getDate()+n);return dstr(x)};
 const lg=(d,o)=>new Date(d+"T12:00").toLocaleDateString("es-ES",o||{day:"numeric",month:"long"});
-const S=[["Corte normal",8,20],["Corte de pelo degradado",10,40],["Arreglo de barba",6,15],["Afeitado",6,10],["Corte + barba",14,45],["Tinte de cabello",12,30],["Tinte de barba",8,15],["Cejas con cera",5,5],["Cejas con hilo",5,5],["Limpieza facial + extracción de poros + masaje de cabeza",20,40],["Corte de pelo para jubilado",7,20],["Masaje de cara",5,10]];
+const S=[["Corte normal",8,20],["Corte de pelo degradado",10,30],["Arreglo de barba",6,15],["Afeitado",6,10],["Corte + barba",14,45],["Tinte de cabello",12,30],["Tinte de barba",8,15],["Cejas con cera",5,5],["Cejas con hilo",5,5],["Limpieza facial + extracción de poros + masaje de cabeza",20,40],["Corte de pelo para jubilado",7,20],["Masaje de cara",5,10]];
 const busy=(b,d)=>D.bk.filter(x=>x.b==b&&x.d==d).map(x=>[x.s,x.s+x.u]).concat((D.bl[b+d]||[]).map(c=>[c,c+30]));
 const ad={b:FIX,d:today(),on:false,v:"w",w:addD(today(),-((new Date().getDay()+6)%7)),m:today().slice(0,8)+"01"};
 function cells(){const r=[];SES.forEach(z=>{for(let c=z[0];c<z[1];c+=30)r.push(c)});return r}
@@ -176,6 +160,22 @@ $("adb").onclick=async e=>{
   else return;
   try{await mutate(fn);$("st").textContent=""}catch(err){$("st").textContent="No se pudo guardar. Revisa la conexión."}
   rAdb();rView();
+};
+$("fs").innerHTML=S.map((s,i)=>`<option value="${i}">${s[0]} · ${s[1]} € · ${s[2]} min</option>`).join("");
+$("adc").onclick=()=>{$("af").hidden=!$("af").hidden;if(!$("fd").value)$("fd").value=today()};
+$("fg").onclick=async()=>{
+  const d=$("fd").value,h=$("fh").value,i=+$("fs").value;
+  if(!d||!h)return $("fe").textContent="Elige día y hora.";
+  const s=+h.slice(0,2)*60+ +h.slice(3,5),u=S[i][2];let msg="";
+  $("fe").textContent="Guardando…";
+  try{await mutate(()=>{
+    if(D.cl[FIX+d]||dow(d)==0){msg="Ese día está cerrado.";return}
+    if(!busy(FIX,d).every(z=>s+u<=z[0]||s>=z[1])){msg="Esa hora ya está ocupada o bloqueada.";return}
+    D.bk.push({id:Date.now(),b:FIX,d,s,u,n:$("fn").value.trim()||"Cliente",p:$("fp").value.trim(),sv:[S[i][0]],pr:S[i][1]});
+  })}catch(e){return $("fe").textContent="No se pudo guardar. Revisa la conexión."}
+  if(msg)return $("fe").textContent=msg;
+  $("fn").value="";$("fp").value="";$("fe").textContent="✅ Cita guardada: "+h+" ("+u+" min)";
+  rView();if(!$("dd").hidden)rAdb();
 };
 if(!FU)$("st").textContent="⚠️ Sin base de datos conectada: los datos solo se guardan en este móvil.";
 let last="";setInterval(async()=>{if(!ad.on)return;try{await sync();const j=JSON.stringify(D);if(j!=last){last=j;rView();if(!$("dd").hidden)rAdb()}}catch(e){}},5000);
