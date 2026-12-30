@@ -89,7 +89,7 @@ footer button{background:none;border:0;color:var(--m);text-decoration:underline;
 
 <script src="config.js"></script>
 <script>
-const S=[["Corte normal",8,20],["Corte de pelo degradado",10,40],["Arreglo de barba",6,15],["Afeitado",6,10],["Corte + barba",14,45],["Tinte de cabello",12,30],["Tinte de barba",8,15],["Cejas con cera",5,5],["Cejas con hilo",5,5],["Limpieza facial + extracción de poros + masaje de cabeza",20,40],["Corte de pelo para jubilado",7,20],["Masaje de cara",5,10]];
+const S=[["Corte normal",8,20],["Corte de pelo degradado",10,30],["Arreglo de barba",6,15],["Afeitado",6,10],["Corte + barba",14,45],["Tinte de cabello",12,30],["Tinte de barba",8,15],["Cejas con cera",5,5],["Cejas con hilo",5,5],["Limpieza facial + extracción de poros + masaje de cabeza",20,40],["Corte de pelo para jubilado",7,20],["Masaje de cara",5,10]];
 const B=["Sami","Hassan"],SES=[[570,840],[960,1260]],PIN="1234",PH="631 61 49 05",K="barberia_sami_v1";
 const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,"0"),fm=m=>p2(Math.floor(m/60))+":"+p2(m%60);
 const dstr=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
@@ -113,8 +113,13 @@ const free=(b,d,s,u)=>{
   return busy(b,d).every(z=>s+u<=z[0]||s>=z[1]);
 };
 function starts(b,d,u){
-  const ends=busy(b,d).map(z=>z[1]),r=[];
-  SES.forEach(z=>{for(let s=z[0];s+u<=z[1];s+=5)if((s%15==0||ends.includes(s))&&free(b,d,s,u))r.push(s)});
+  const r=[],bz=busy(b,d).sort((x,y)=>x[0]-y[0]),step=Math.max(u,15);
+  SES.forEach(z=>{
+    let cur=z[0];const win=[];
+    bz.forEach(w=>{if(w[1]<=z[0]||w[0]>=z[1])return;if(w[0]>cur)win.push([cur,Math.min(w[0],z[1])]);cur=Math.max(cur,w[1])});
+    if(cur<z[1])win.push([cur,z[1]]);
+    win.forEach(w=>{for(let t=w[0];t+u<=w[1];t+=step)if(free(b,d,t,u))r.push(t)});
+  });
   return r;
 }
 

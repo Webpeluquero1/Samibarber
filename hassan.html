@@ -56,6 +56,7 @@ footer button{background:none;border:0;color:var(--m);text-decoration:underline;
 .md{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:8px;padding:10px 0;cursor:pointer}
 .md i{display:block;font-style:normal;font-size:.7rem;color:var(--g)}.md.cl{border-color:var(--r);color:var(--r)}.md.tdy{border-color:var(--g)}
 .nv{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+select{width:100%;font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:8px;padding:12px;margin:6px 0 10px}
 </style>
 </head><body>
 <header><div><h1>PANEL DE HASSAN</h1><small>Barbería Sami</small></div></header>
@@ -64,6 +65,15 @@ footer button{background:none;border:0;color:var(--m);text-decoration:underline;
   <form id="pf" class="row" style="align-items:flex-start"><input id="pin" type="password" inputmode="numeric" placeholder="PIN" style="max-width:160px"><button class="btn sm">Entrar</button><span class="err" id="pe"></span></form>
   <div id="pn" hidden>
     <div class="row" id="at" hidden></div>
+    <button class="btn o sm" id="adc" style="margin-top:12px">➕ Añadir cita</button>
+    <div id="af" hidden style="margin:12px 0;padding:12px;border:1px solid var(--l);border-radius:10px">
+      <label>Día<input type="date" id="fd"></label>
+      <label>Hora<input type="time" id="fh" step="300"></label>
+      <label>Servicio<select id="fs"></select></label>
+      <label>Nombre (opcional)<input id="fn"></label>
+      <label>Teléfono (opcional)<input id="fp" type="tel" inputmode="tel"></label>
+      <p class="err" id="fe"></p><button class="btn" id="fg">Guardar cita</button>
+    </div>
     <div class="row" id="vb" style="margin:12px 0"></div>
     <div id="vw"></div>
     <div id="dd" hidden style="margin-top:22px"><h2 id="ddt"></h2><button class="pill" id="ddx">Cerrar detalle</button><div id="adb"></div></div>
@@ -79,7 +89,23 @@ const dow=s=>new Date(s+"T12:00").getDay();
 const empty=()=>({bk:[],cl:{},bl:{}});
 const LK="barberia_sami_v1",FU=(typeof DB==="string"&&DB)?DB.replace(/\/$/,"")+"/sami.json":"";
 function load(){try{return Object.assign(empty(),JSON.parse(localStorage.getItem(LK)))}catch(e){return empty()}}
-async function pull(){if(!FU)return load();const r=await fetch(FU);if(!r.ok)throw 0;return Object.assign(empty(),await r.json())}
+async function pull(){$("fs").innerHTML=S.map((s,i)=>`<option value="${i}">${s[0]} · ${s[1]} € · ${s[2]} min</option>`).join("");
+$("adc").onclick=()=>{$("af").hidden=!$("af").hidden;if(!$("fd").value)$("fd").value=today()};
+$("fg").onclick=async()=>{
+  const d=$("fd").value,h=$("fh").value,i=+$("fs").value;
+  if(!d||!h)return $("fe").textContent="Elige día y hora.";
+  const s=+h.slice(0,2)*60+ +h.slice(3,5),u=S[i][2];let msg="";
+  $("fe").textContent="Guardando…";
+  try{await mutate(()=>{
+    if(D.cl[FIX+d]||dow(d)==0){msg="Ese día está cerrado.";return}
+    if(!busy(FIX,d).every(z=>s+u<=z[0]||s>=z[1])){msg="Esa hora ya está ocupada o bloqueada.";return}
+    D.bk.push({id:Date.now(),b:FIX,d,s,u,n:$("fn").value.trim()||"Cliente",p:$("fp").value.trim(),sv:[S[i][0]],pr:S[i][1]});
+  })}catch(e){return $("fe").textContent="No se pudo guardar. Revisa la conexión."}
+  if(msg)return $("fe").textContent=msg;
+  $("fn").value="";$("fp").value="";$("fe").textContent="✅ Cita guardada: "+h+" ("+u+" min)";
+  rView();if(!$("dd").hidden)rAdb();
+};
+if(!FU)return load();const r=await fetch(FU);if(!r.ok)throw 0;return Object.assign(empty(),await r.json())}
 async function push(){if(!FU){try{localStorage.setItem(LK,JSON.stringify(D))}catch(e){}return}const r=await fetch(FU,{method:"PUT",body:JSON.stringify(D)});if(!r.ok)throw 0}
 async function sync(){D=await pull()}
 async function mutate(fn){D=await pull();fn();await push()}
@@ -87,6 +113,8 @@ let D=empty();
 const WD=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
 const addD=(s,n)=>{const x=new Date(s+"T12:00");x.setDate(x.getDate()+n);return dstr(x)};
 const lg=(d,o)=>new Date(d+"T12:00").toLocaleDateString("es-ES",o||{day:"numeric",month:"long"});
+const S=[["Corte normal",8,20],["Corte de pelo degradado",10,30],["Arreglo de barba",6,15],["Afeitado",6,10],["Corte + barba",14,45],["Tinte de cabello",12,30],["Tinte de barba",8,15],["Cejas con cera",5,5],["Cejas con hilo",5,5],["Limpieza facial + extracción de poros + masaje de cabeza",20,40],["Corte de pelo para jubilado",7,20],["Masaje de cara",5,10]];
+const busy=(b,d)=>D.bk.filter(x=>x.b==b&&x.d==d).map(x=>[x.s,x.s+x.u]).concat((D.bl[b+d]||[]).map(c=>[c,c+30]));
 const ad={b:FIX,d:today(),on:false,v:"w",w:addD(today(),-((new Date().getDay()+6)%7)),m:today().slice(0,8)+"01"};
 function cells(){const r=[];SES.forEach(z=>{for(let c=z[0];c<z[1];c+=30)r.push(c)});return r}
 function rAt(){$("at").innerHTML=B.map(b=>`<button class="pill${ad.b==b?" on":""}" data-b="${b}">Apartado de ${b}</button>`).join("")}
@@ -94,7 +122,7 @@ function rAdb(){
   const{b,d}=ad,c=!!D.cl[b+d],sun=dow(d)==0;
   const L=D.bk.filter(x=>x.b==b&&x.d==d).sort((x,y)=>x.s-y.s),bl=D.bl[b+d]||[];
   let h=sun?'<p class="m">Domingo: cerrado.</p>':`<button class="btn o sm" id="ctg">${c?"Día cerrado · Reabrir":"Cerrar día completo"}</button>`;
-  h+=`<h3>Citas del día (${L.length})</h3>`+(L.length?L.map(x=>`<div class="ap"><b>${fm(x.s)}–${fm(x.s+x.u)}</b> ${esc(x.n)} · <a href="tel:${esc(x.p)}">${esc(x.p)}</a><br><small class="m">${esc((x.sv||[]).join(", "))} · ${x.pr} €</small><button data-del="${x.id}">Anular</button></div>`).join(""):'<p class="m">Sin citas.</p>');
+  h+=`<h3>Citas del día (${L.length})</h3>`+(L.length?L.map(x=>`<div class="ap"><b>${fm(x.s)}–${fm(x.s+x.u)}</b> ${esc(x.n)} · ${x.p?`<a href="tel:${esc(x.p)}">${esc(x.p)}</a>`:"sin teléfono"}<br><small class="m">${esc((x.sv||[]).join(", "))} · ${x.pr} €</small><button data-del="${x.id}">Anular</button></div>`).join(""):'<p class="m">Sin citas.</p>');
   h+='<h3>Horas (toca para bloquear o desbloquear)</h3><div class="chips">'+cells().map(c=>{
     const bk=D.bk.some(x=>x.b==b&&x.d==d&&x.s<c+30&&x.s+x.u>c),isb=bl.includes(c);
     return `<button class="chip${isb?" bl":""}" data-c="${c}" ${bk?"disabled":""}>${fm(c)}</button>`;
